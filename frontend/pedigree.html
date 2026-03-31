@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pedigree Analysis</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f2f2f2;
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 20px;
+        }
+
+        .tree {
+            margin-top: 30px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px;
+        }
+
+        .node {
+            width: 70px;
+            height: 70px;
+            margin: 10px;
+            border: 3px solid black;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .male {
+            border-radius: 5px;
+        }
+
+        .female {
+            border-radius: 50%;
+        }
+
+        .affected {
+            background-color: red;
+            color: white;
+        }
+
+        .not-affected {
+            background-color: white;
+            color: black;
+        }
+
+        .line {
+            width: 50px;
+            height: 3px;
+            background: black;
+        }
+
+        .vertical {
+            width: 3px;
+            height: 30px;
+            background: black;
+            margin: auto;
+        }
+
+        .result {
+            margin-top: 30px;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .legend {
+            margin-top: 20px;
+            font-size: 16px;
+        }
+
+        .legend-box {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            margin-right: 5px;
+            border: 1px solid black;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #5f6dd9;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Hereditary CRC Pedigree Analysis</h1>
+
+<button onclick="goBack()">⬅ Back</button>
+
+<div class="tree">
+
+    <!-- Grandparents -->
+    <div class="row">
+        <div id="GGF1" class="node male"></div>
+        <div class="line"></div>
+        <div id="GGM1" class="node female"></div>
+
+        <div style="width:40px;"></div>
+
+        <div id="GGF2" class="node male"></div>
+        <div class="line"></div>
+        <div id="GGM2" class="node female"></div>
+    </div>
+
+    <div class="vertical"></div>
+
+    <!-- Grandparents -->
+    <div class="row">
+        <div id="PGF" class="node male"></div>
+        <div class="line"></div>
+        <div id="PGM" class="node female"></div>
+
+        <div style="width:40px;"></div>
+
+        <div id="MGF" class="node male"></div>
+        <div class="line"></div>
+        <div id="MGM" class="node female"></div>
+    </div>
+
+    <div class="vertical"></div>
+
+    <!-- Parents -->
+    <div class="row">
+        <div id="Father" class="node male"></div>
+        <div class="line"></div>
+        <div id="Mother" class="node female"></div>
+    </div>
+
+    <div class="vertical"></div>
+
+    <!-- Patient -->
+    <div class="row">
+        <div id="Patient" class="node male">YOU</div>
+    </div>
+
+</div>
+
+<div class="result" id="riskResult"></div>
+
+<div class="legend">
+    <span class="legend-box" style="background:white;"></span> Not Affected
+    &nbsp;&nbsp;&nbsp;
+    <span class="legend-box" style="background:red;"></span> Affected
+</div>
+
+<script>
+
+// Get data
+const data = JSON.parse(localStorage.getItem("userData"));
+const riskData = JSON.parse(localStorage.getItem("riskData"));
+
+// Function to set color
+function setStatus(id, value) {
+    const el = document.getElementById(id);
+
+    if (value > 0) {
+        el.classList.add("affected");
+    } else {
+        el.classList.add("not-affected");
+    }
+
+    el.innerText = id;
+}
+
+// Apply to all
+if (data) {
+    setStatus("GGF1", data.GGF1);
+    setStatus("GGM1", data.GGM1);
+    setStatus("GGF2", data.GGF2);
+    setStatus("GGM2", data.GGM2);
+
+    setStatus("PGF", data.PGF);
+    setStatus("PGM", data.PGM);
+    setStatus("MGF", data.MGF);
+    setStatus("MGM", data.MGM);
+
+    setStatus("Father", data.Father_CRC_Age);
+    setStatus("Mother", data.Mother_CRC_Age);
+
+    setStatus("Patient", data.Family_CRC_Count); // just to highlight if family risk exists
+}
+
+// Show risk result
+if (riskData) {
+    document.getElementById("riskResult").innerHTML = `
+        ${riskData.risk.toUpperCase()} RISK <br>
+        Probability: ${riskData.percentage}%
+    `;
+}
+
+function goBack() {
+    window.location.href = "index.html";
+}
+
+</script>
+
+</body>
+</html>

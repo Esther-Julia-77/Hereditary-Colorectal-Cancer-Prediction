@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CRC Risk Predictor</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(to right, #5f6dd9, #7a4fd0);
+            color: white;
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 20px;
+        }
+
+        .container {
+            background: white;
+            color: black;
+            width: 90%;
+            margin: auto;
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        input {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 12px 25px;
+            background: #5f6dd9;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #4a57c5;
+        }
+
+        #result {
+            margin-top: 20px;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .secondary-btn {
+            background: #7a4fd0;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>🧬 CRC Risk Predictor</h1>
+
+<div class="container">
+
+    <div class="grid">
+
+        <input name="Age" placeholder="Age">
+        <input name="BMI" placeholder="BMI">
+        <input name="Smoking_Years" placeholder="Smoking Years">
+        <input name="Alcohol_Units" placeholder="Alcohol Units">
+
+        <input name="Physical_Activity" placeholder="Physical Activity">
+        <input name="Diet_Risk_Score" placeholder="Diet Score">
+        <input name="MLH1" placeholder="MLH1">
+        <input name="MSH2" placeholder="MSH2">
+
+        <input name="MSH6" placeholder="MSH6">
+        <input name="PMS2" placeholder="PMS2">
+        <input name="APC" placeholder="APC">
+        <input name="Father_CRC_Age" placeholder="Father Age">
+
+        <input name="Mother_CRC_Age" placeholder="Mother Age">
+        <input name="PGF" placeholder="PGF">
+        <input name="PGM" placeholder="PGM">
+        <input name="MGF" placeholder="MGF">
+
+        <input name="MGM" placeholder="MGM">
+        <input name="GGF1" placeholder="GGF1">
+        <input name="GGM1" placeholder="GGM1">
+        <input name="GGF2" placeholder="GGF2">
+
+        <input name="GGM2" placeholder="GGM2">
+        <input name="Family_CRC_Count" placeholder="Family Count">
+
+    </div>
+
+    <!-- BUTTONS -->
+    <button onclick="predictRisk()">Predict Risk</button>
+    <button class="secondary-btn" onclick="goToPedigree()">View Pedigree 🌳</button>
+
+    <!-- RESULT -->
+    <div id="result"></div>
+
+</div>
+
+<script>
+
+async function predictRisk() {
+
+    const resultDiv = document.getElementById("result");
+
+    try {
+        const inputs = document.querySelectorAll("input");
+        let data = {};
+
+        inputs.forEach(input => {
+            data[input.name] = parseFloat(input.value) || 0;
+        });
+
+        // Save user input
+        localStorage.setItem("userData", JSON.stringify(data));
+
+        resultDiv.innerHTML = "⏳ Predicting...";
+
+        const response = await fetch("http://127.0.0.1:5001/predict", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (result.error) {
+            throw new Error(result.error);
+        }
+
+        // ✅ 🔥 THIS IS THE LINE YOU ASKED ABOUT
+        localStorage.setItem("riskData", JSON.stringify(result));
+
+        // Show result
+        resultDiv.innerHTML = `
+            <div style="color:#5f6dd9;">
+                ${result.risk.toUpperCase()} RISK
+            </div>
+            <div style="margin-top:10px;">
+                Risk Probability: ${result.percentage}%
+            </div>
+        `;
+
+    } catch (error) {
+        resultDiv.innerHTML = `❌ ${error.message}`;
+    }
+}
+
+// Navigate to pedigree page
+function goToPedigree() {
+
+    const inputs = document.querySelectorAll("input");
+    let data = {};
+
+    inputs.forEach(input => {
+        data[input.name] = parseFloat(input.value) || 0;
+    });
+
+    localStorage.setItem("userData", JSON.stringify(data));
+
+    window.location.href = "pedigree.html";
+}
+
+</script>
+
+</body>
+</html>
